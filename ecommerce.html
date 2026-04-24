@@ -9,12 +9,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-body.dark { --bg:#0f172a; --card:#1e293b; --primary:#00ffff; color:white;}
+body.dark { --bg:#0f172a; }
 body.light { --bg:#f9fafb; --card:#ffffff; --primary:#6366f1; color:black;}
 body { background:var(--bg); transition:0.5s; overflow-x:hidden; }
 
-.card { transition:0.4s; }
-.card:hover { transform:scale(1.07) rotate(1deg); }
+.card {  border-radius:16px; transition:0.4s; }
+.card:hover {
+ transform:scale(1.05);
+ box-shadow:0 20px 40px rgba(0,255,255,0.2);
+}
 
 body.dark .glow { box-shadow:0 0 20px var(--primary),0 0 40px var(--primary); }
 body.light .glow { box-shadow:0 10px 25px rgba(0,0,0,0.1); }
@@ -76,6 +79,20 @@ body.light .glow { box-shadow:0 10px 25px rgba(0,0,0,0.1); }
  from{transform:translateY(100vh);}
  to{transform:translateY(-10vh);}
 }
+@keyframes marquee {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 15s linear infinite;
+}
 </style>
 </head>
 
@@ -91,18 +108,51 @@ for(let i=0;i<40;i++){
 }
 </script>
 
-<header class="sticky top-0 backdrop-blur bg-black/60 p-4 flex justify-between z-50">
-<h1 class="text-2xl font-bold text-cyan-400">NeoStore</h1>
-<div class="flex gap-4">
-<input id="search" placeholder="Search..." class="p-2 rounded text-black">
-<select id="category" class="p-2 rounded text-black">
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-black/60 border-b border-white/10 px-6 py-3 flex flex-wrap items-center justify-between">
+
+<h1 class="text-3xl font-extrabold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+NeoStore
+</h1>
+
+<div class="flex gap-2 items-center">
+ <button onclick="renderProducts()" class="px-4 py-2 bg-white/10 backdrop-blur rounded-lg text-white hover:bg-white/20 transition border border-white/10">
+Home
+</button>
+
+<button class="px-4 py-2 bg-white/10 backdrop-blur rounded-lg text-white hover:bg-white/20 transition border border-white/10">
+Deals
+</button>
+<button onclick="openOrderForm()" class="px-4 py-2 bg-white/10 backdrop-blur rounded-lg text-white hover:bg-white/20 transition border border-white/10"> Orders </button>
+
+<button onclick="showWishlist()"
+class="px-4 py-2 bg-white/10 backdrop-blur rounded-lg text-white hover:bg-white/20 transition border border-white/10">
+Wishlist
+</button>
+<div class="relative">
+  <input id="search" placeholder="Search products..."
+  class="pl-10 pr-4 py-2 rounded-full w-64 text-black focus:outline-none shadow-md border border-gray-300 focus:ring-2 focus:ring-cyan-400 transition">
+
+  <span class="absolute left-3 top-2.5 text-gray-500">🔍</span>
+</div>
+<select id="category"
+class="px-4 py-2 rounded-full text-black shadow-lg border border-gray-300">
 <option value="all">All</option>
 <option value="electronics">Electronics</option>
-<option value="fashion">Fashion</option>
-<option value="gadgets">Gadgets</option>
+<option value="kitchen">Kitchen</option>
+<option value="ornaments">Ornaments</option>
 </select>
-<button onclick="toggleTheme()" class="px-3 py-1 bg-cyan-500 rounded">🌙</button>
-<button onclick="toggleCart()" class="px-3 py-1 bg-green-500 rounded">Cart</button>
+
+<button onclick="toggleTheme()"
+class="px-4 py-2 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 shadow-lg hover:scale-105 transition">
+🌙
+</button>
+
+<button onclick="toggleCart()"
+class="px-4 py-2 rounded-full bg-gradient-to-r from-green-400 to-green-600 shadow-lg hover:scale-105 transition relative">
+🛒 Cart
+<span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-xs px-2 rounded-full">0</span>
+</button>
+
 </div>
 </header>
 
@@ -113,19 +163,53 @@ for(let i=0;i<40;i++){
 
 <section class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="products"></section>
 
-<div id="cart" class="fixed right-0 top-0 w-80 h-full bg-gray-800 p-4 hidden overflow-y-auto z-50">
+<div id="cart" onclick="event.stopPropagation()" class="fixed right-0 top-0 w-80 h-full bg-gray-900 p-4 overflow-y-auto z-50 transition-all duration-500" style="transform:translateX(100%)">
 <h2 class="text-xl mb-4">Cart</h2>
 <div id="cartItems"></div>
 <p id="total"></p>
+<section class="p-16 text-center bg-animate">
+
+<div class="absolute bottom-0 left-0 w-full bg-black/40 py-2 overflow-hidden">
+  <div class="whitespace-nowrap animate-marquee text-sm text-white">
+    🔥 Big Sale Live Now &nbsp;&nbsp;&nbsp;
+    🚚 Free Delivery Available &nbsp;&nbsp;&nbsp;
+    💳 Secure UPI Payments &nbsp;&nbsp;&nbsp;
+    🎁 Daily New Products Added &nbsp;&nbsp;&nbsp;
+  </div>
+</div>
+
+
+</section>
+   
+ 
 <button onclick="checkout()" class="bg-green-500 px-4 py-2 mt-2 w-full">Checkout</button>
 </div>
 
 <div id="checkoutModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center">
 <div class="bg-gray-800 p-6 rounded text-center">
-<h2 class="mb-3">Scan QR to Pay</h2>
+<h2 class="mb-3">Scan and complete Payment</h2>
 <div id="qrcode"></div>
 <button onclick="paySuccess()" class="mt-4 bg-cyan-500 px-4 py-2 w-full">I Paid</button>
 </div>
+</div>
+<div id="orderModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
+  <div class="bg-gray-800 p-6 rounded w-96 text-center">
+    <h2 class="text-xl mb-4">Order Details</h2>
+
+    <input id="custName" placeholder="Enter Name" class="w-full p-2 mb-2 text-black rounded">
+    <input id="custAddress" placeholder="Enter Address" class="w-full p-2 mb-2 text-black rounded">
+    <input id="custPhone" placeholder="Enter Phone" class="w-full p-2 mb-2 text-black rounded">
+
+    <button onclick="confirmOrder()" class="bg-green-500 px-4 py-2 w-full mt-3">Order Confirmed</button>
+  </div>
+</div>
+<div id="successModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
+  <div class="bg-gray-800 p-6 rounded text-center">
+    <h2 class="text-2xl text-green-400 mb-4">🎉 Order Placed!</h2>
+    <p>Your order will arrive in few days.</p>
+    <p class="mt-2">Thank you for shopping ❤️</p>
+    <button onclick="closeSuccess()" class="mt-4 bg-cyan-500 px-4 py-2 w-full">OK</button>
+  </div>
 </div>
 <div id="productModal" class="zoom-in fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
 <div class="bg-gray-800 p-6 rounded w-80 text-center relative">
@@ -147,33 +231,108 @@ Add to Cart
 </div>
 
 <script>
-const names=["iPhone 15 Pro","Samsung Galaxy S24","MacBook Air M2","Dell XPS Laptop","Sony Headphones","Nike Sneakers","Adidas Jacket","Smart Watch Pro","Gaming Mouse","Mechanical Keyboard"];
-const categories=['electronics','fashion','gadgets'];
-const products=[];
-
-for(let i=1;i<=60;i++){
- let price=Math.floor(Math.random()*1000)+100;
- let discount=Math.floor(Math.random()*40)+10;
- let finalPrice=Math.floor(price-(price*discount/100));
- products.push({id:i,name:names[i%10],original:price,price:finalPrice,discount,cat:categories[i%3],img:`https://picsum.photos/300?random=${i}`});
+const baseProducts = [
+{
+ name:"iPhone 15 Pro",
+ original:1399,
+ price:1299,
+ cat:"electronics",
+ img:"https://m.media-amazon.com/images/I/81CgtwSII3L._SL1500_.jpg"
+},
+{
+ name:"Samsung Galaxy S24",
+ original:999,
+ price:899,
+ cat:"electronics",
+ img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfrPn3bsiDtF6-KBHRBPy1YmquoTVjua-sAQ&s"
+},
+{
+ name:"MacBook Air M2",
+ original:1199,
+ price:1099,
+ cat:"electronics",
+ img:"https://m.media-amazon.com/images/I/71f5Eu5lJSL._SL1500_.jpg"
+},
+{
+ name:"Kitchen Mixer Grinder",
+ original:200,
+ price:150,
+ cat:"kitchen",
+ img:"data:image/jpeg;base64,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"
+},
+{
+ name:"Gold Plated Necklace",
+ original:300,
+ price:220,
+ cat:"ornaments",
+ img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_oZtNwjBEMwFquc65at0dnkz6ihliSC6ENA&s"
+},
+{
+ name:"Smart Watch",
+ original:199,
+ price:149,
+ cat:"electronics",
+ img:"https://m.media-amazon.com/images/I/61y2VVWcGBL._SL1500_.jpg"
 }
+];
 
+const products = [];
+
+for(let i = 1; i <= 60; i++){
+ let item = baseProducts[i % baseProducts.length];
+
+ products.push({
+  id: i,
+  name: item.name,
+  original: item.original,
+  price: item.price,
+  cat: item.cat,
+  img: item.img,
+  rating: (Math.random()*2+3).toFixed(1), // 3 - 5 stars
+  reviews: Math.floor(Math.random()*500)+20,
+  stock: Math.floor(Math.random()*10)+1
+});
+}
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
 let cartData = JSON.parse(localStorage.getItem('cart')) || [];
-let currentProduct=null, modalQty=1;
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
 
+function saveOrder(){
+  orders.push({
+    items: cartData,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+}
+let currentProduct=null, modalQty=1;
 function updateCart(){
  localStorage.setItem('cart', JSON.stringify(cartData));
+
  renderCart();
-}
 
+ let count = cartData.reduce((s,i)=>s+i.qty,0);
+ document.getElementById('cartCount').innerText = count;
+}
+function updateWishlistStorage(){
+  localStorage.setItem("wishlist", JSON.stringify(wishlist));
+}
 function addToCart(id){
- let item=products.find(p=>p.id===id);
- let existing=cartData.find(p=>p.id===id);
- if(existing) existing.qty++;
- else cartData.push({...item,qty:1});
- updateCart();
-}
+ let item = products.find(p=>p.id===id);
+ let existing = cartData.find(p=>p.id===id);
 
+ if(existing) existing.qty++;
+ else cartData.push({...item, qty:1});
+
+ updateCart();
+
+ document.getElementById('cart').style.transform = "translateX(0)";
+}
+function buyNow(id){
+ addToCart(id);
+ let cart = document.getElementById('cart');
+ cart.style.transform = "translateX(0)";
+}
 function addModalToCart(){
  let existing=cartData.find(p=>p.id===currentProduct.id);
  if(existing) existing.qty+=modalQty;
@@ -197,8 +356,14 @@ function renderCart(){
  let container=document.getElementById('cartItems');
  let totalBox=document.getElementById('total');
  container.innerHTML='';
- let total=0;
 
+ let total = 0; 
+
+ if(cartData.length===0){
+  container.innerHTML = "<p class='text-center text-gray-400 mt-10'>Your cart is empty 🛒</p>";
+  totalBox.innerText="Total: $0";
+  return;
+}
  cartData.forEach((item,i)=>{
  total+=item.price*item.qty;
  container.innerHTML+=`
@@ -217,31 +382,42 @@ function renderCart(){
 
  totalBox.innerText="Total: $"+total;
 }
-
 function toggleCart(){
- document.getElementById('cart').classList.toggle('hidden');
+ let cart = document.getElementById('cart');
+
+ if(cart.style.transform === "translateX(0)"){
+   cart.style.transform = "translateX(100%)";
+ } else {
+   cart.style.transform = "translateX(0)";
+ }
 }
+document.addEventListener('click', (e)=>{
+ let cart = document.getElementById('cart');
+ let cartBtn = document.querySelector('[onclick="toggleCart()"]');
 
+
+ if (!cart.contains(e.target) && !cartBtn.contains(e.target)) {
+   cart.style.transform = "translateX(100%)";
+ }
+});
 function checkout(){
- let total=cartData.reduce((s,i)=>s+i.price*i.qty,0);
- if(total===0){alert("Cart empty");return;}
+ let total = cartData.reduce((s,i)=>s+i.price*i.qty,0);
 
- let checkoutModal=document.getElementById('checkoutModal');
- let qrcode=document.getElementById('qrcode');
+ if(cartData.length === 0){
+   alert("Cart is empty");
+   return;
+ }
+
+ let checkoutModal = document.getElementById('checkoutModal');
+ let qrcode = document.getElementById('qrcode');
 
  checkoutModal.classList.remove('hidden');
- qrcode.innerHTML='';
+ qrcode.innerHTML = '';
 
- new QRCode(qrcode,`upi://pay?pa=test@upi&pn=NeoStore&am=${total}`);
+ new QRCode(qrcode, `upi://pay?pa=test@upi&pn=NeoStore&am=${total}`);
 }
 
-function paySuccess(){
- alert("Payment Successful ✅");
- cartData=[];
- localStorage.removeItem('cart');
- renderCart();
- document.getElementById('checkoutModal').classList.add('hidden');
-}
+
 
 function renderProducts(){
  let search=document.getElementById('search').value.toLowerCase();
@@ -249,20 +425,67 @@ function renderProducts(){
  let container=document.getElementById('products');
  container.innerHTML='';
 
- products.filter(p=>(cat==='all'||p.cat===cat)&&p.name.toLowerCase().includes(search))
- .forEach(p=>{
+ let filtered = products.filter(p=>
+   (cat==='all'||p.cat===cat) &&
+   p.name.toLowerCase().includes(search)
+ );
+
+ if(filtered.length === 0){
+  container.innerHTML = "<p class='text-center col-span-4 text-gray-400'>No products found 😢</p>";
+  return;
+ }
+ 
+ filtered.forEach(p=>{
  container.innerHTML+=`
- <div onclick="openModal(${p.id})" class="card glass glow fade-up float p-4 rounded cursor-pointer">
- <img src="${p.img}" class="h-40 w-full object-cover">
- <h3>${p.name}</h3>
- <p><span class="line-through">$${p.original}</span> <span class="text-green-400">$${p.price}</span></p>
- <button onclick="event.stopPropagation();addToCart(${p.id})" class="bg-cyan-500 w-full mt-2 btn-animate">Add</button>
- </div>`;
+<div onclick="openModal(${p.id})" class="card glass glow fade-up float p-4 rounded cursor-pointer relative">
+
+ <!-- 🔥 Discount Badge -->
+ <span class="absolute top-2 left-2 bg-red-500 text-xs px-2 py-1 rounded">
+  ${Math.floor((p.original - p.price)/p.original*100)}% OFF
+ </span>
+
+ <!-- ❤️ Wishlist -->
+<button onclick="event.stopPropagation();toggleWishlist(${p.id})"
+class="absolute top-2 right-2 text-white text-xl">
+${wishlist.includes(p.id) ? "❤️" : "♡"}
+</button>
+
+ <img src="${p.img}" class="h-40 w-full object-cover rounded">
+
+ <h3 class="font-semibold text-lg mt-2">${p.name}</h3>
+
+ <!-- ⭐ Rating -->
+ <p class="text-yellow-400 text-sm">
+  ⭐ ${p.rating} (${p.reviews})
+ </p>
+
+ <!-- 💰 Price -->
+ <p>
+  <span class="line-through text-gray-400">$${p.original}</span> 
+  <span class="text-green-400 font-bold ml-2">$${p.price}</span>
+ </p>
+
+ <!-- ⚡ Stock -->
+ <p class="text-xs text-red-400">
+  ${p.stock < 5 ? "Only " + p.stock + " left!" : ""}
+ </p>
+
+ <div class="flex gap-2 mt-2">
+  <button onclick="event.stopPropagation();addToCart(${p.id})"
+  class="bg-cyan-500 w-full btn-animate rounded">Add</button>
+
+  <button onclick="event.stopPropagation();buyNow(${p.id})"
+  class="bg-green-500 w-full rounded">Buy</button>
+ </div>
+</div>
+`;
+
  });
 
  setTimeout(()=>document.querySelectorAll('.fade-up').forEach(el=>el.classList.add('show')),100);
 }
-
+renderProducts();
+updateCart();
 function openModal(id){
  currentProduct=products.find(p=>p.id===id);
  modalQty=1;
@@ -290,12 +513,118 @@ function toggleTheme(){
  b.classList.toggle('light');
 }
 
-search.oninput=renderProducts;
-category.onchange=renderProducts;
+document.getElementById('search').oninput = renderProducts;
+document.getElementById('category').onchange = renderProducts;
+document.getElementById('cart').style.transform = "translateX(100%)";
 
-renderProducts();
-renderCart();
+
+function toggleWishlist(id){
+ if(wishlist.includes(id)){
+  wishlist = wishlist.filter(x => x !== id);
+ } else {
+  wishlist.push(id);
+ }
+
+ updateWishlistStorage();
+ renderProducts();
+}
+function showWishlist(){
+ let container = document.getElementById('products');
+ container.innerHTML = '';
+
+ let filtered = products.filter(p => wishlist.includes(p.id));
+
+ if(filtered.length === 0){
+  container.innerHTML = "<p class='text-center text-gray-400 col-span-4'>No wishlist items ❤️</p>";
+  return;
+ }
+
+ filtered.forEach(p=>{
+  container.innerHTML += `
+  <div class="card glass glow p-4 roundead">
+    <img src="${p.img}" class="h-40 w-full object-cover rounded">
+    <h3 class="mt-2">${p.name}</h3>
+    <p class="text-green-400">$${p.price}</p>
+    <button onclick="addToCart(${p.id})" class="bg-cyan-500 w-full mt-2">Add to Cart</button>
+  </div>`;
+ });
+}
+function paySuccess(){
+
+  let deliveryDate = new Date();
+  deliveryDate.setDate(deliveryDate.getDate()+3);
+
+  
+  saveOrder();
+
+  cartData=[];
+  localStorage.removeItem('cart');
+  renderCart();
+
+  document.getElementById('checkoutModal').classList.add('hidden');
+
+  
+  document.getElementById('successModal').classList.remove('hidden');
+
+  
+  console.log("Expected Delivery:", deliveryDate.toDateString());
+}
+function openOrderForm(){
+  if(cartData.length === 0){
+    alert("Cart is empty");
+    return;
+  }
+  document.getElementById('orderModal').classList.remove('hidden');
+}
+
+function confirmOrder(){
+  let name = document.getElementById('custName').value;
+  let address = document.getElementById('custAddress').value;
+  let phone = document.getElementById('custPhone').value;
+
+  if(!name || !address || !phone){
+    alert("Please fill all details");
+    return;
+  }
+
+  document.getElementById('orderModal').classList.add('hidden');
+
+  // open QR
+  checkout();
+}
+
+
+function closeSuccess(){
+  document.getElementById('successModal').classList.add('hidden');
+}
+
 </script>
+<footer class="bg-gray-900 text-white p-10 mt-10">
+<div class="grid md:grid-cols-3 gap-6">
 
+<div>
+<h3 class="text-xl font-bold mb-2">NeoStore</h3>
+<p>Future shopping experience with real products.</p>
+</div>
+
+<div>
+<h3 class="font-bold mb-2">Categories</h3>
+<ul class="space-y-1 text-gray-400">
+<li>Electronics</li>
+<li>Kitchen</li>
+<li>Ornaments</li>
+</ul>
+</div>
+
+<div>
+<h3 class="font-bold mb-2">Contact</h3>
+<p>Email:241221023@nitdelhi.ac.in</p>
+<p>Phone: +91 9876543210</p>
+</div>
+
+</div>
+
+<p class="text-center mt-6 text-gray-500">© 2026 NeoStore. All rights reserved.</p>
+</footer>
 </body>
 </html>
